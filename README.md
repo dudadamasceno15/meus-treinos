@@ -7,7 +7,7 @@ App pessoal de treinos, cardápio e evolução. É um site estático, sem servid
 - **Regras** (dicas de carga, ritmo de peso, corrida): `js/regras.js`
 - **Cores e visual:** `css/estilo.css`
 
-Ao publicar uma mudança, aumente o número em `VERSAO`, no arquivo `sw.js`, para os celulares baixarem a versão nova.
+Ao publicar uma mudança, aumente o número em `VERSAO`, nos arquivos `sw.js` e `js/conteudo.js`, para os celulares baixarem a versão nova.
 
 Abrir no computador: `python3 -m http.server` nesta pasta. Testes: `node --test testes/*.mjs`.
 

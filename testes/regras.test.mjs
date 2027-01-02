@@ -1,8 +1,9 @@
 // Rodar com: node --test testes/
+import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as R from '../js/regras.js';
-import { EXERCICIOS, TREINOS, AGENDA_PADRAO, PLANO_CORRIDA, REFEICOES, TROCAS, SERIES } from '../js/conteudo.js';
+import { EXERCICIOS, TREINOS, AGENDA_PADRAO, PLANO_CORRIDA, REFEICOES, TROCAS, SERIES, VERSAO } from '../js/conteudo.js';
 import { VIDEOS } from '../js/videos.js';
 
 const HOJE = '2027-03-01';
@@ -122,4 +123,8 @@ test('cardápio usa só o que foi marcado', () => {
   assert.equal(tudo(vazio, '2027-03-02').diaCorrida, true);
   assert.ok(tudo(vazio, '2027-03-02').refeicoes.some((r) => r.reforco));
   assert.equal(tudo(vazio, '2027-03-01').diaCorrida, false);
+});
+
+test('versão igual no app e no modo sem internet', () => {
+  assert.match(readFileSync(new URL('../sw.js', import.meta.url), 'utf8'), new RegExp(`'treinos-${VERSAO}'`));
 });

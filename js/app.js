@@ -254,6 +254,22 @@ async function importar(campo) {
   mostrar({ topo: true });
 }
 
+// ---------- Atualização ----------
+async function atualizarApp() {
+  avisar('Procurando atualização...');
+  try {
+    const r = await navigator.serviceWorker.getRegistration();
+    if (!r) return location.reload();
+    await r.update();
+    const novo = r.installing ?? r.waiting;
+    if (!novo) return avisar('Você já está na versão mais nova.');
+    novo.addEventListener('statechange', () => {
+      if (novo.state === 'activated') location.reload();
+      if (novo.state === 'redundant') avisar('A atualização falhou. Tente de novo com internet.');
+    });
+  } catch { avisar('Não consegui procurar. Confira sua internet.'); }
+}
+
 // ---------- Ações de toque ----------
 const cartaoDe = (el) => el.closest('[data-ex]');
 function mexerValor(el, sentido) {
@@ -273,6 +289,7 @@ const acoes = {
   confirmar: () => janela.close('sim'),
   'dispensar-instalar': () => { estado.dispensouInstalar = true; salvar(); mostrar(); },
   exportar,
+  atualizar: atualizarApp,
   // Peso
   'abrir-peso': () => abrir(T.conteudoPeso()),
   'salvar-peso': () => {

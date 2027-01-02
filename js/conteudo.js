@@ -1,5 +1,8 @@
 // Conteúdo fixo do app: exercícios, plano de corrida, cardápio e frases.
 
+// Aparece em Evolução. Deve ser igual ao número em sw.js.
+export const VERSAO = 3;
+
 // unidade: 'kg' | 'kg cada' (por halter) | 's' (segundos) | 'reps' (por lado)
 // passo: menor aumento sugerido | inicio: ponto de partida leve | teto: limite para tempo/reps
 // Exercícios que saíram dos treinos continuam aqui para o histórico não se perder.

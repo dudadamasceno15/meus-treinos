@@ -1,5 +1,5 @@
 // Monta o HTML de cada tela. Todo texto digitado passa por esc().
-import { EXERCICIOS, TREINOS, DIAS, PLANO_CORRIDA, COMO_FOI, SENTIR, FRASES, GRUPOS_LISTA, LISTA_ALIMENTOS, REFEICOES, TROCAS, SERIES, AGUA } from './conteudo.js';
+import { EXERCICIOS, TREINOS, DIAS, PLANO_CORRIDA, COMO_FOI, SENTIR, FRASES, GRUPOS_LISTA, LISTA_ALIMENTOS, REFEICOES, TROCAS, SERIES, AGUA, VERSAO } from './conteudo.js';
 import * as R from './regras.js';
 import { estado, PERFIL } from './dados.js';
 import { icones as I } from './icones.js';
@@ -336,7 +336,8 @@ export function telaEvolucao(exEscolhido) {
     <button class="link" data-acao="apagar-sessao" data-id="${esc(x.id)}">Apagar este treino</button></details></li>`).join('')}</ul>` : vazio('Seus treinos concluídos aparecem aqui.')}</section>
   <section class="cartao"><h2>Backup</h2><p>Seus dados ficam só neste celular. Exporte um arquivo toda semana e guarde no Drive ou no iCloud.</p>
     <p class="nota">${estado.ultimoBackup ? `Último backup: ${R.dataCurta(estado.ultimoBackup)}.` : 'Nenhum backup feito ainda.'}</p>
-    <div class="botoes"><button class="botao" data-acao="exportar">Exportar backup</button><label class="botao claro">Importar backup<input type="file" accept=".json,application/json" data-campo="importar" class="oculto"></label></div></section>`;
+    <div class="botoes"><button class="botao" data-acao="exportar">Exportar backup</button><label class="botao claro">Importar backup<input type="file" accept=".json,application/json" data-campo="importar" class="oculto"></label></div></section>
+  <section class="cartao"><div class="linha"><div><h2>Versão ${VERSAO}</h2><p class="nota">Seus dados não mudam ao atualizar.</p></div><button class="botao mini" data-acao="atualizar">Atualizar app</button></div></section>`;
 }
 
 function detalheSessao(x) {
