@@ -2,6 +2,7 @@
 
 // unidade: 'kg' | 'kg cada' (por halter) | 's' (segundos) | 'reps' (por lado)
 // passo: menor aumento sugerido | inicio: ponto de partida leve | teto: limite para tempo/reps
+// Exercícios que saíram dos treinos continuam aqui para o histórico não se perder.
 export const EXERCICIOS = {
   legpress: {
     nome: 'Leg press', descanso: 90, unidade: 'kg', passo: 2.5, inicio: 20, maquina: true,
@@ -38,6 +39,16 @@ export const EXERCICIOS = {
     como: ['Prenda as coxas no apoio e segure a barra um pouco além dos ombros.', 'Puxe até perto do peito, levando os cotovelos para baixo.', 'Suba devagar até esticar os braços.'],
     cuidado: 'Não puxe atrás da nuca nem balance o tronco.',
   },
+  puxadatriangulo: {
+    nome: 'Puxada com triângulo', descanso: 90, unidade: 'kg', passo: 2.5, inicio: 15, maquina: true,
+    como: ['Prenda as coxas no apoio e segure o triângulo, com as palmas viradas uma para a outra.', 'Puxe até perto do peito, com os cotovelos rentes ao corpo.', 'Suba devagar até esticar os braços.'],
+    cuidado: 'Comece o movimento baixando os ombros, sem balançar o tronco.',
+  },
+  pulldown: {
+    nome: 'Pulldown na polia', descanso: 60, unidade: 'kg', passo: 2.5, inicio: 5, maquina: true,
+    como: ['Em pé, de frente para a polia alta, com os braços quase esticados.', 'Leve a barra ou a corda até as coxas, fazendo força com as costas.', 'Volte devagar até a altura dos olhos.'],
+    cuidado: 'Os cotovelos quase não dobram. Se dobrarem, vira exercício de tríceps.',
+  },
   remadabaixa: {
     nome: 'Remada baixa', descanso: 90, unidade: 'kg', passo: 2.5, inicio: 10, maquina: true,
     como: ['Sente com a coluna reta e os joelhos levemente dobrados.', 'Puxe em direção ao umbigo, juntando as escápulas.', 'Volte devagar, sem curvar as costas.'],
@@ -57,6 +68,11 @@ export const EXERCICIOS = {
     nome: 'Rosca direta', descanso: 60, unidade: 'kg', passo: 1, inicio: 5,
     como: ['Em pé, segure a barra com as palmas para a frente.', 'Dobre os cotovelos, trazendo o peso até perto dos ombros.', 'Desça devagar até quase esticar os braços.'],
     cuidado: 'Cotovelos parados ao lado do corpo, sem embalo.',
+  },
+  martelo: {
+    nome: 'Rosca martelo', descanso: 60, unidade: 'kg cada', passo: 1, inicio: 2,
+    como: ['Em pé, um halter em cada mão, com as palmas viradas para o corpo.', 'Dobre os cotovelos e suba os halteres sem girar os punhos.', 'Desça devagar até esticar os braços.'],
+    cuidado: 'Cotovelos colados ao corpo, sem embalo.',
   },
   triceps: {
     nome: 'Tríceps na polia', descanso: 60, unidade: 'kg', passo: 2.5, inicio: 5, maquina: true,
@@ -102,11 +118,13 @@ export const EXERCICIOS = {
 
 export const TREINOS = {
   A: { nome: 'Musculação A', foco: 'Pernas e glúteos', tipo: 'forca', exercicios: ['legpress', 'goblet', 'extensora', 'flexora', 'pelvica', 'panturrilha'] },
-  B: { nome: 'Musculação B', foco: 'Superiores', tipo: 'forca', exercicios: ['puxada', 'remadabaixa', 'supinomaquina', 'desenvolvimento', 'rosca', 'triceps', 'prancha'] },
-  C: { nome: 'Musculação C', foco: 'Corpo todo', tipo: 'forca', exercicios: ['stiff', 'afundo', 'abdutora', 'supinoinclinado', 'remadaunilateral', 'deadbug'] },
+  B: { nome: 'Musculação B', foco: 'Costas e braços', tipo: 'forca', exercicios: ['puxada', 'remadabaixa', 'pulldown', 'rosca', 'martelo', 'triceps', 'prancha'] },
+  C: { nome: 'Musculação C', foco: 'Pernas, costas e braços', tipo: 'forca', exercicios: ['stiff', 'afundo', 'abdutora', 'puxadatriangulo', 'remadaunilateral', 'supinomaquina', 'deadbug'] },
   R1: { nome: 'Corrida 1', foco: 'Caminhada e trote', tipo: 'corrida' },
   R2: { nome: 'Corrida 2', foco: 'Caminhada e trote', tipo: 'corrida' },
 };
+
+export const SERIES = 3;
 
 // 0 = domingo ... 6 = sábado
 export const AGENDA_PADRAO = { 0: null, 1: 'A', 2: 'R1', 3: 'B', 4: 'R2', 5: 'C', 6: null };
@@ -146,6 +164,10 @@ export const FRASES = [
   'Constância vale mais que perfeição.',
   'Hoje mais forte que ontem.',
 ];
+
+// ---------- Hidratação ----------
+// Base de 35 ml por kg, mais um reforço nos dias de treino
+export const AGUA = { porKg: 35, extraForca: 300, extraCorrida: 500, copos: [[200, 'Copo'], [300, 'Copo grande'], [500, 'Garrafinha']] };
 
 // ---------- Cardápio ----------
 export const GRUPOS_LISTA = { fruta: 'Frutas', legume: 'Legumes', salada: 'Saladas e verduras', extra: 'Extras' };

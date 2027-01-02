@@ -1,5 +1,5 @@
 // Navegação e ações do app.
-import { EXERCICIOS, TREINOS, AGENDA_PADRAO, REFEICOES } from './conteudo.js';
+import { EXERCICIOS, TREINOS, AGENDA_PADRAO, REFEICOES, SERIES } from './conteudo.js';
 import * as R from './regras.js';
 import { estado, salvar, substituir, normalizar, textoBackup, quandoFalhar, PERFIL } from './dados.js';
 import * as T from './telas.js';
@@ -27,6 +27,7 @@ function mostrar({ topo = false } = {}) {
   if (treino) tela.innerHTML = TREINOS[treino].tipo === 'corrida' ? T.telaCorridaTreino(treino) : T.telaForca(treino);
   else if (nome === 'treinos' || nome === 'treino') tela.innerHTML = T.telaTreinos();
   else if (nome === 'corrida') tela.innerHTML = T.telaPlanoCorrida();
+  else if (nome === 'agua') tela.innerHTML = T.telaAgua();
   else if (nome === 'cardapio') tela.innerHTML = T.telaCardapio(diaCardapio);
   else if (nome === 'evolucao') {
     const comHist = T.exerciciosComHistorico();
@@ -161,8 +162,7 @@ async function concluir() {
       const partes = [falta && `${falta} ${falta > 1 ? 'exercícios não foram marcados' : 'exercício não foi marcado'} como ${falta > 1 ? 'feitos' : 'feito'}`, semCarga && `${semCarga} ${semCarga > 1 ? 'ficaram' : 'ficou'} sem carga anotada`].filter(Boolean);
       if (!await confirmar('Concluir assim mesmo?', `${partes.join(' e ')}.`, 'Concluir', 'Voltar')) return;
     }
-    const series = R.seriesDoTreino(estado.sessoes, tipo);
-    sessao.exercicios = itens.map(([id, x]) => ({ id, feito: x.feito, valor: x.feito ? R.lerNumero(x.valor) : null, como: x.feito ? x.como : null, series }));
+    sessao.exercicios = itens.map(([id, x]) => ({ id, feito: x.feito, valor: x.feito ? R.lerNumero(x.valor) : null, como: x.feito ? x.como : null, series: SERIES }));
     const subiu = sessao.exercicios.filter((e) => { const u = R.historicoDe(estado.sessoes, e.id).at(-1); return e.valor != null && u && e.valor > u.valor; }).map((e) => EXERCICIOS[e.id].nome);
     resumo = `${feitos.length} de ${itens.length} exercícios feitos.${subiu.length ? ` Você evoluiu em: ${subiu.join(', ')}.` : ''}`;
   } else {
@@ -187,20 +187,35 @@ async function concluir() {
   celebrar(t.nome, resumo, t.tipo === 'corrida');
 }
 
-function celebrar(nome, resumo, corrida) {
+function soltarCoracoes() {
   const festa = $('#festa');
   if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
     const cores = ['#EC4899', '#F472B6', '#FBCFE8', '#DB2777'];
     festa.innerHTML = Array.from({ length: 34 }, (_, n) => `<i style="left:${Math.random() * 100}%;color:${cores[n % 4]};width:${16 + Math.random() * 24}px;animation-duration:${2.4 + Math.random() * 2}s;animation-delay:${Math.random() * 0.9}s">${n % 6 === 0 ? I.brilho : I.coracao}</i>`).join('');
-    setTimeout(() => { festa.innerHTML = ''; }, 6000);
+    clearTimeout(soltarCoracoes.t);
+    soltarCoracoes.t = setTimeout(() => { festa.innerHTML = ''; festa.hidePopover?.(); }, 6000);
   }
+  // O popover fica por cima da janela; sem suporte, os corações aparecem atrás dela.
+  if (!festa.matches(':popover-open')) festa.showPopover?.();
+}
+
+function celebrar(nome, resumo, corrida) {
   const status = R.statusCorrida(estado.corrida, estado.sessoes);
   abrir(`<div class="festa-caixa"><span class="laco">${I.laco}</span><h2>Treino concluído!</h2><p><b>${nome}</b></p><p>${resumo}</p>
     ${corrida && status.completa ? '<a class="botao claro" href="#corrida">Escolher a próxima semana</a>' : ''}
     <a class="botao grande" href="#inicio">Voltar ao início</a></div>`);
-  // O popover fica por cima da janela; sem suporte, os corações aparecem atrás dela.
-  festa.showPopover?.();
-  janela.addEventListener('close', () => { festa.hidePopover?.(); if (rota().nome === 'treino') location.hash = '#inicio'; }, { once: true });
+  soltarCoracoes();
+  janela.addEventListener('close', () => { $('#festa').hidePopover?.(); if (rota().nome === 'treino') location.hash = '#inicio'; }, { once: true });
+}
+
+// ---------- Hidratação ----------
+function beber(ml) {
+  const hoje = R.dataISO();
+  const antes = R.aguaDoDia(estado, hoje);
+  estado.agua.registros[hoje] = { goles: [...antes.goles, ml], meta: antes.meta };
+  if (!salvar()) return;
+  mostrar();
+  if (!antes.bateu && R.aguaDoDia(estado, hoje).bateu) { avisar('Meta de água batida!'); soltarCoracoes(); }
 }
 
 // ---------- Backup ----------
@@ -273,6 +288,32 @@ const acoes = {
   'apagar-peso': async (el) => {
     const n = Number(el.dataset.n);
     if (await confirmar('Apagar este peso?', `${R.fmt(estado.pesos[n].kg)} kg em ${R.dataCurta(estado.pesos[n].data)}.`, 'Apagar')) { estado.pesos.splice(n, 1); salvar(); mostrar(); }
+  },
+  // Hidratação
+  beber: (el) => beber(Number(el.dataset.ml)),
+  'beber-outro': () => {
+    const ml = R.lerNumero($('#outro-ml').value);
+    if (!ml || ml % 1 || ml > 1000) return erroEm(tela, 'Escreva de 1 a 1000 ml.');
+    beber(ml);
+  },
+  'desfazer-agua': () => {
+    const hoje = R.dataISO();
+    const r = estado.agua.registros[hoje];
+    if (!r) return mostrar();
+    r.goles.pop();
+    if (!r.goles.length) delete estado.agua.registros[hoje];
+    salvar();
+    mostrar();
+  },
+  'abrir-meta-agua': () => abrir(T.conteudoMetaAgua()),
+  'meta-agua-auto': () => { estado.agua.meta = null; salvar(); fechar(); mostrar(); },
+  'salvar-meta-agua': () => {
+    const ml = R.lerNumero($('#meta-agua').value);
+    if (ml == null || ml % 1 || ml < 1000 || ml > 4000) return erroEm(janela, 'Escreva de 1000 a 4000 ml.');
+    estado.agua.meta = ml;
+    if (salvar()) avisar('Meta salva.');
+    fechar();
+    mostrar();
   },
   // Agenda
   'abrir-agenda': () => abrir(T.conteudoAgenda()),
@@ -391,6 +432,7 @@ document.addEventListener('click', (ev) => {
 });
 document.addEventListener('keydown', (ev) => {
   if (ev.key === 'Enter' && ev.target.matches('[data-novo]')) acoes['add-alimento']({ dataset: { grupo: ev.target.dataset.novo } });
+  if (ev.key === 'Enter' && ev.target.id === 'outro-ml') acoes['beber-outro']();
   if (ev.key === 'Enter' && ev.target.id === 'novo-peso') acoes['salvar-peso']();
 });
 
@@ -429,10 +471,21 @@ let largura = innerWidth;
 addEventListener('resize', () => { if (innerWidth !== largura && rota().nome === 'evolucao') graficos(); largura = innerWidth; });
 document.addEventListener('visibilitychange', () => {
   // Ao voltar em outro dia, atualiza o treino e o cardápio de hoje
-  if (document.visibilityState === 'visible' && mostrar.dia !== R.dataISO()) { mostrar.dia = R.dataISO(); if (['inicio', 'treinos', 'cardapio'].includes(rota().nome)) { diaCardapio = mostrar.dia; mostrar(); } }
+  if (document.visibilityState === 'visible' && mostrar.dia !== R.dataISO()) { mostrar.dia = R.dataISO(); if (['inicio', 'treinos', 'cardapio', 'agua'].includes(rota().nome)) { diaCardapio = mostrar.dia; mostrar(); } }
 });
 mostrar.dia = R.dataISO();
 document.fonts?.ready.then(() => { if (rota().nome === 'evolucao') graficos(); });
 navigator.storage?.persist?.();
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch((e) => console.error('Modo sem internet indisponível', e));
+if ('serviceWorker' in navigator) {
+  const jaInstalado = !!navigator.serviceWorker.controller;
+  navigator.serviceWorker.register('sw.js').then((r) => {
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') r.update().catch(() => {}); });
+  }).catch((e) => console.error('Modo sem internet indisponível', e));
+  // Versão nova: troca na hora se ela estiver no Início; senão, avisa para não atrapalhar o treino
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (!jaInstalado) return;
+    if (rota().nome === 'inicio' && !janela.open) location.reload();
+    else avisar('Atualização pronta. Feche e abra o app.');
+  });
+}
 mostrar();

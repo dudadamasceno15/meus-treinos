@@ -1,5 +1,5 @@
 // Deixa o app funcionar sem internet. Ao publicar qualquer mudança, aumente VERSAO.
-const VERSAO = 'treinos-1';
+const VERSAO = 'treinos-2';
 const ARQUIVOS = [
   './', 'index.html', 'manifest.webmanifest', 'css/estilo.css',
   'js/app.js', 'js/conteudo.js', 'js/cronometro.js', 'js/dados.js', 'js/grafico.js', 'js/icones.js', 'js/regras.js', 'js/telas.js', 'js/videos.js',

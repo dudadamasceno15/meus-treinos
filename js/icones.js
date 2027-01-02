@@ -6,6 +6,7 @@ export const icones = {
   prato: traco('<circle cx="13" cy="12" r="5"/><path d="M4 4.5v4.2a1.8 1.8 0 0 0 3.6 0V4.5M5.8 10.5v9M21 4.5v15"/>'),
   grafico: traco('<path d="M4 19.5h16M5 15l4.2-4.2 3.3 2.8L19 7"/><path d="M15.2 6.6 19 7l-.5 3.8"/>'),
   tenis: traco('<path d="M3.5 16.5v-6l3 1.2c1.6.6 3-.4 3.4-1.9l4.6 4c.8.7 1.8 1 2.9 1.1l1.6.1a1.9 1.9 0 0 1 1.6 2.4 1.5 1.5 0 0 1-1.4 1.1H5a1.5 1.5 0 0 1-1.5-2z"/><path d="m11.5 11.2-1.4 1.4M13.6 13l-1.3 1.4"/>'),
+  gota: traco('<path d="M12 3.5c3.6 4.3 5.9 7.3 5.9 10.4a5.9 5.9 0 0 1-11.8 0c0-3.1 2.3-6.1 5.9-10.4z"/><path d="M9.3 14.2a2.8 2.8 0 0 0 2.3 2.7"/>'),
   lua: traco('<path d="M19.5 14.2A8 8 0 1 1 9.8 4.5a6.3 6.3 0 0 0 9.7 9.7z"/>'),
   play: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.8v12.4a1 1 0 0 0 1.5.9l10-6.2a1 1 0 0 0 0-1.8l-10-6.2A1 1 0 0 0 8 5.8z"/></svg>',
   relogio: traco('<circle cx="12" cy="13" r="7.2"/><path d="M12 9v4l2.6 1.6M9.5 3h5"/>'),

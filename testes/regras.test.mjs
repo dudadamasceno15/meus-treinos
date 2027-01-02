@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as R from '../js/regras.js';
-import { EXERCICIOS, TREINOS, AGENDA_PADRAO, PLANO_CORRIDA, REFEICOES, TROCAS } from '../js/conteudo.js';
+import { EXERCICIOS, TREINOS, AGENDA_PADRAO, PLANO_CORRIDA, REFEICOES, TROCAS, SERIES } from '../js/conteudo.js';
 import { VIDEOS } from '../js/videos.js';
 
 const HOJE = '2027-03-01';
@@ -11,7 +11,7 @@ const forca = (dias, valor, como, id = 'legpress', series = 3) => ({ id: `x${++c
 const dica = (ss, id = 'legpress', op) => R.dicaDeCarga(id, ss, HOJE, op);
 
 test('conteúdo completo', () => {
-  assert.equal(Object.keys(EXERCICIOS).length, 19);
+  assert.equal(Object.keys(EXERCICIOS).length, 22);
   for (const t of Object.values(TREINOS)) for (const id of t.exercicios ?? []) assert.ok(EXERCICIOS[id], id);
   for (const id of Object.keys(EXERCICIOS)) assert.match(VIDEOS[id].id, /^[\w-]{11}$/);
   for (const r of REFEICOES) for (const o of r.opcoes) for (const i of o) if (i.g) assert.ok(TROCAS[i.g].includes(i.t), i.t);
@@ -22,10 +22,24 @@ test('números com vírgula', () => {
   for (const x of ['', 'abc', '-3', '1,2,3', '5kg']) assert.equal(R.lerNumero(x), null);
 });
 
-test('2 séries nas duas primeiras vezes, depois 3', () => {
-  assert.equal(R.seriesDoTreino([], 'A'), 2);
-  assert.equal(R.seriesDoTreino([forca(7, 20, 'medida')], 'A'), 2);
-  assert.equal(R.seriesDoTreino([forca(14, 20, 'medida'), forca(7, 20, 'medida')], 'A'), 3);
+test('3 séries em todos, com foco em costas, pernas e braços', () => {
+  assert.equal(SERIES, 3);
+  assert.deepEqual([TREINOS.A, TREINOS.B, TREINOS.C].map((t) => t.exercicios.length), [6, 7, 7]);
+  const ids = [TREINOS.A, TREINOS.B, TREINOS.C].flatMap((t) => t.exercicios);
+  assert.equal(new Set(ids).size, ids.length);
+  assert.equal(dica([forca(14, 20, 'medida'), forca(7, 20, 'medida')]).tipo, 'subir', 'depois da adaptação pode subir');
+});
+
+test('meta de água', () => {
+  const e = (mais = {}) => ({ pesos: [{ data: HOJE, kg: 46 }], agenda: AGENDA_PADRAO, sessoes: [], agua: { registros: {}, meta: null }, ...mais });
+  assert.deepEqual(R.metaAgua(e(), '2027-03-06'), { base: 1600, extra: 0, total: 1600 }); // sábado
+  assert.equal(R.metaAgua(e(), '2027-03-01').total, 1900); // musculação
+  assert.equal(R.metaAgua(e(), '2027-03-02').total, 2100); // corrida
+  assert.equal(R.metaAgua(e({ pesos: [{ data: HOJE, kg: 52 }] }), '2027-03-06').total, 1800);
+  assert.equal(R.metaAgua(e({ agua: { registros: {}, meta: 2000 } }), '2027-03-02').total, 2500);
+  assert.equal(R.metaAgua(e({ sessoes: [{ data: '2027-03-06', tipo: 'R1' }] }), '2027-03-06').total, 2100, 'treino fora do dia também conta');
+  const d = R.aguaDoDia(e({ agua: { registros: { '2026-03-01': { goles: [500, 1100], meta: 1600 } }, meta: null } }), '2026-03-01');
+  assert.deepEqual([d.total, d.bateu, d.meta], [1600, true, 1600]);
 });
 
 test('dicas de carga', () => {

@@ -2,7 +2,7 @@
 
 App pessoal de treinos, cardápio e evolução. É um site estático, sem servidor: os registros ficam só no navegador do celular.
 
-- **Conteúdo** (exercícios, corrida, cardápio, frases): `js/conteudo.js`
+- **Conteúdo** (exercícios, corrida, água, cardápio, frases): `js/conteudo.js`
 - **Vídeos:** `js/videos.js`
 - **Regras** (dicas de carga, ritmo de peso, corrida): `js/regras.js`
 - **Cores e visual:** `css/estilo.css`

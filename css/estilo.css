@@ -191,3 +191,13 @@ dialog > .botao.grande:last-child { position: sticky; bottom: 0; box-shadow: 0 8
 #festa i { position: absolute; bottom: -50px; aspect-ratio: 1; animation: subir linear both; }
 @keyframes subir { 0% { transform: none; opacity: 0; } 12% { opacity: 1; } 75% { opacity: 1; } 100% { transform: translateY(-105vh) rotate(24deg); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+
+/* Hidratação */
+.copos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.copos button { display: grid; justify-items: center; gap: 1px; padding: 10px 4px; border-radius: 20px; background: var(--claro); min-height: 80px; }
+.copos button:active { background: var(--suave); }
+.copos svg { width: 26px; height: 26px; color: var(--forte); } .copos small { font-size: 13px; color: var(--vinho2); }
+.agua-dias li { display: grid; grid-template-columns: 44px 1fr 58px 20px; align-items: center; gap: 8px; min-height: 36px; }
+.agua-dias b { text-align: right; font-variant-numeric: tabular-nums; } .agua-dias i { width: 20px; height: 20px; color: var(--rosa); }
+.trilho { height: 14px; border-radius: 99px; background: var(--suave); overflow: hidden; } .trilho div { height: 100%; background: var(--rosa); border-radius: 0 4px 4px 0; }
+.pontos li { padding: 3px 0 3px 20px; position: relative; } .pontos li::before { content: ''; position: absolute; left: 4px; top: 12px; width: 7px; height: 7px; border-radius: 50%; background: var(--rosa); }

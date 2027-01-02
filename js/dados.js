@@ -13,6 +13,7 @@ const novo = () => ({
   corrida: { semana: 1, desde: 0 },
   rascunhos: {},
   cardapio: { marcados: [], adicionados: [], editadas: {}, escolhas: {} },
+  agua: { registros: {}, meta: null },
   cronometro: null,
   ultimoBackup: null,
   primeiroUso: dataISO(),
@@ -64,6 +65,16 @@ function limparCardapio(c) {
   };
 }
 
+function limparAgua(a) {
+  const registros = {};
+  for (const [data, r] of Object.entries(objeto(objeto(a).registros))) {
+    const goles = lista(objeto(r).goles).filter((g) => num(g, 2000));
+    if (ehData(data) && goles.length) registros[data] = { goles, meta: num(r.meta, 6000) || 1600 };
+  }
+  const meta = num(objeto(a).meta, 4000);
+  return { registros, meta: meta >= 1000 ? meta : null };
+}
+
 /** Devolve um estado sempre válido, ou null se não for um arquivo deste app. */
 export function normalizar(bruto) {
   if (!Array.isArray(bruto?.pesos) || !Array.isArray(bruto?.sessoes)) return null;
@@ -77,6 +88,7 @@ export function normalizar(bruto) {
     corrida: { semana: Math.max(1, Math.min(PLANO_CORRIDA.length, Math.round(num(objeto(bruto.corrida).semana, 99) ?? 1))), desde: num(objeto(bruto.corrida).desde, 1e14) ?? 0 },
     rascunhos: Object.fromEntries(Object.entries(objeto(bruto.rascunhos)).filter(([t, r]) => Object.hasOwn(TREINOS, t) && ehData(objeto(r).data))),
     cardapio: limparCardapio(bruto.cardapio),
+    agua: limparAgua(bruto.agua),
     cronometro: bruto.cronometro && typeof bruto.cronometro === 'object' ? bruto.cronometro : null,
     ultimoBackup: ehData(bruto.ultimoBackup) ? bruto.ultimoBackup : null,
     primeiroUso: ehData(bruto.primeiroUso) ? bruto.primeiroUso : base.primeiroUso,

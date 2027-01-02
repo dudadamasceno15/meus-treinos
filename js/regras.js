@@ -1,5 +1,5 @@
 // Regras do app: funções puras, sem tela e sem armazenamento (testadas em testes/regras.test.mjs).
-import { EXERCICIOS, TREINOS, PLANO_CORRIDA, REFEICOES, LISTA_ALIMENTOS, COMO_FOI } from './conteudo.js';
+import { EXERCICIOS, TREINOS, PLANO_CORRIDA, REFEICOES, LISTA_ALIMENTOS, COMO_FOI, AGUA } from './conteudo.js';
 
 // ---------- Datas e números ----------
 export const dataISO = (d = new Date()) =>
@@ -23,9 +23,8 @@ export const comUnidade = (v, ex) => fmt(v) + SUFIXO[ex.unidade];
 // ---------- Musculação ----------
 const porData = (a, b) => a.data.localeCompare(b.data) || (a.criadoEm ?? 0) - (b.criadoEm ?? 0);
 
-/** Semanas 1 e 2 = as duas primeiras vezes de cada treino (cada um acontece 1x por semana). */
+/** Adaptação = as duas primeiras vezes de cada treino (cada um acontece 1x por semana): carga leve. */
 export const vezesFeitas = (sessoes, tipo) => sessoes.filter((x) => x.tipo === tipo).length;
-export const seriesDoTreino = (sessoes, tipo) => (vezesFeitas(sessoes, tipo) < 2 ? 2 : 3);
 
 export function historicoDe(sessoes, exId) {
   return sessoes
@@ -89,7 +88,7 @@ export function dicaDeCarga(exId, sessoes, hoje, { pesoParado = false } = {}) {
 
   if (ult.como === 'dificil') return manter(`Você completou, mas foi difícil. Repita antes de aumentar.${extra}`);
   if (ult.como == null) return manter(`Marque como foi o exercício para eu saber quando aumentar.${extra}`);
-  if (h.length === 2 && (ult.series ?? 2) < 3) return manter('Agora são 3 séries. Aumente primeiro as séries, depois a carga.');
+  if (h.length === 2 && (ult.series ?? 3) < 3) return manter('Agora são 3 séries. Aumente primeiro as séries, depois a carga.');
 
   if (ex.teto && ult.valor >= ex.teto) {
     return manter(`Você chegou ao topo da faixa! Peça ao professor uma variação mais desafiadora.`, 'topo');
@@ -118,6 +117,27 @@ export function analisePeso(pesos, hoje, meta) {
 }
 
 export const progressoPeso = (atual, inicio, meta) => Math.max(0, Math.min(1, (atual - inicio) / (meta - inicio)));
+
+// ---------- Hidratação ----------
+/** Meta de água do dia, em ml: peso x 35 ml + reforço de treino, ou a meta que ela escolheu. */
+export function metaAgua(estado, data) {
+  const kg = estado.pesos.at(-1).kg;
+  const base = estado.agua.meta ?? Math.round((kg * AGUA.porKg) / 100) * 100;
+  const treinos = [estado.agenda[lerData(data).getDay()], ...estado.sessoes.filter((x) => x.data === data).map((x) => x.tipo)].filter(Boolean);
+  const extra = Math.max(0, ...treinos.map((t) => (TREINOS[t].tipo === 'corrida' ? AGUA.extraCorrida : AGUA.extraForca)));
+  return { base, extra, total: base + extra };
+}
+
+/** O que ela bebeu em um dia. Dias com registro guardam a meta que valia naquele dia. */
+export function aguaDoDia(estado, data) {
+  const r = estado.agua.registros[data];
+  const goles = r?.goles ?? [];
+  const total = goles.reduce((a, b) => a + b, 0);
+  const meta = data === dataISO() || !r ? metaAgua(estado, data).total : r.meta;
+  return { data, goles, total, meta, fracao: Math.min(1, total / meta), bateu: total >= meta };
+}
+
+export const litros = (ml) => `${fmt(ml / 1000, 2)} L`;
 
 // ---------- Corrida ----------
 /** Etapas do treino de corrida: [{ nome, seg, tipo }]. */

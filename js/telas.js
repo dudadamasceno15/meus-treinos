@@ -1,5 +1,5 @@
 // Monta o HTML de cada tela. Todo texto digitado passa por esc().
-import { EXERCICIOS, TREINOS, DIAS, PLANO_CORRIDA, COMO_FOI, SENTIR, FRASES, GRUPOS_LISTA, LISTA_ALIMENTOS, REFEICOES, TROCAS } from './conteudo.js';
+import { EXERCICIOS, TREINOS, DIAS, PLANO_CORRIDA, COMO_FOI, SENTIR, FRASES, GRUPOS_LISTA, LISTA_ALIMENTOS, REFEICOES, TROCAS, SERIES, AGUA } from './conteudo.js';
 import * as R from './regras.js';
 import { estado, PERFIL } from './dados.js';
 import { icones as I } from './icones.js';
@@ -54,6 +54,7 @@ export function telaInicio({ mostrarInstalar }) {
   return `
   <header class="topo inicio"><div><h1>Oi! Que bom te ver</h1><p>${frase}</p></div><span class="laco">${I.laco}</span></header>
   ${cartaoTreino()}
+  ${cartaoAgua()}
   <section class="cartao">
     <h2>Sua semana</h2>
     <ol class="semana">${semana.map((d) => `
@@ -89,11 +90,52 @@ export function telaInicio({ mostrarInstalar }) {
 const cartaoDia = (rotulo, t, botao) => {
   const tr = TREINOS[t];
   const texto = tr.tipo === 'forca'
-    ? `${tr.foco} · ${tr.exercicios.length} exercícios · ${R.seriesDoTreino(estado.sessoes, t)} séries`
+    ? `${tr.foco} · ${tr.exercicios.length} exercícios · ${SERIES} séries`
     : `Semana ${estado.corrida.semana}: ${R.resumoCorrida(estado.corrida.semana, t)}`;
   return `<section class="cartao destaque"><span class="etiqueta">${rotulo}</span><h2>${tr.nome}</h2><p>${texto}</p>
     <a class="botao" href="#treino/${t}">${botao}</a></section>`;
 };
+
+// ---------- Hidratação ----------
+const botoesAgua = () => `<div class="copos">${AGUA.copos.map(([ml, nome]) => `<button data-acao="beber" data-ml="${ml}">${I.gota}<b>+${ml} ml</b><small>${nome}</small></button>`).join('')}</div>`;
+
+function cartaoAgua() {
+  const a = R.aguaDoDia(estado, hojeISO());
+  return `<section class="cartao agua"><div class="linha"><h2>Hidratação</h2><a class="botao mini" href="#agua">Ver mais</a></div>
+    <p class="numerao">${R.litros(a.total)} <small>de ${R.litros(a.meta)}</small></p>
+    ${barra(a.fracao, 'Água de hoje')}
+    <p class="nota">${a.bateu ? 'Meta de hoje batida!' : `Faltam ${R.litros(a.meta - a.total)}.`}</p>
+    ${botoesAgua()}</section>`;
+}
+
+export function telaAgua() {
+  const hoje = hojeISO();
+  const a = R.aguaDoDia(estado, hoje);
+  const m = R.metaAgua(estado, hoje);
+  const dias = Array.from({ length: 7 }, (_, n) => R.aguaDoDia(estado, R.somarDias(hoje, -n)));
+  const batidas = dias.filter((d) => d.bateu).length;
+  return `${cabecalho('Hidratação', 'Um golinho de cada vez', '#inicio')}
+  <section class="cartao destaque agua"><span class="etiqueta">Meta de hoje</span>
+    <p class="numerao">${R.litros(a.total)} <small>de ${R.litros(a.meta)}</small></p>
+    ${barra(a.fracao, 'Água de hoje')}
+    <p>${a.bateu ? '<b>Meta batida!</b> Continue bebendo só se tiver sede.' : `Faltam ${R.litros(a.meta - a.total)}.`}</p>
+    ${botoesAgua()}
+    <div class="linha"><label for="outro-ml"><b>Outra quantidade (ml)</b></label><span class="tempo"><input id="outro-ml" class="curto" type="text" inputmode="numeric" autocomplete="off" maxlength="4" placeholder="250"><button class="botao mini" data-acao="beber-outro">Somar</button></span></div>
+    <p class="erro" hidden></p>
+    ${a.goles.length ? `<button class="link" data-acao="desfazer-agua">Desfazer o último (${a.goles.at(-1)} ml)</button>` : ''}</section>
+  <section class="cartao"><h2>Últimos 7 dias</h2><p class="nota">${batidas === 1 ? 'Meta batida em 1 dia.' : `Meta batida em ${batidas} dias.`}</p>
+    <ul class="agua-dias">${dias.map((d) => `<li><span>${d.data === hoje ? 'Hoje' : DIA_CURTO[diaSemana(d.data)]}</span><div class="trilho"><div style="width:${Math.round(d.fracao * 100)}%"></div></div><b>${R.litros(d.total)}</b><i>${d.bateu ? I.coracao : ''}</i></li>`).join('')}</ul></section>
+  <section class="cartao"><h2>Como a meta é calculada</h2>
+    <p>${estado.agua.meta ? `Você escolheu ${R.litros(m.base)} por dia` : `${AGUA.porKg} ml por kg de peso: ${R.litros(m.base)}`}${m.extra ? `, mais ${m.extra} ml pelo treino de hoje` : ''}.</p>
+    <ul class="pontos"><li>Dia de musculação: +${AGUA.extraForca} ml</li><li>Dia de corrida: +${AGUA.extraCorrida} ml</li><li>Beba aos poucos ao longo do dia, e um pouco mais no calor.</li></ul>
+    <p class="nota">É uma estimativa. Se você tem problema nos rins ou no coração, siga a orientação do seu médico.</p>
+    <button class="botao claro" data-acao="abrir-meta-agua">Mudar a meta</button></section>`;
+}
+
+export const conteudoMetaAgua = () => `<h2>Meta de água</h2><p>Escolha a base do dia. O reforço dos dias de treino é somado a ela.</p>
+  <label class="campo linha"><b>Base por dia (ml)</b><input class="curto" id="meta-agua" type="text" inputmode="numeric" autocomplete="off" maxlength="4" value="${R.metaAgua(estado, hojeISO()).base}"></label>
+  <p class="erro" hidden></p>
+  <div class="botoes"><button class="botao claro" data-acao="meta-agua-auto">Calcular pelo peso</button><button class="botao" data-acao="salvar-meta-agua">Salvar</button></div>`;
 
 // ---------- Treinos ----------
 export function telaTreinos() {
@@ -136,13 +178,12 @@ export function cartaoExercicio(tipo, id, n) {
   const ex = EXERCICIOS[id];
   const r = rascunhoDe(tipo).itens[id];
   const hoje = hojeISO();
-  const series = R.seriesDoTreino(estado.sessoes, tipo);
   const hist = R.historicoDe(estado.sessoes, id);
   const ult = hist.at(-1);
   const dica = R.dicaDeCarga(id, estado.sessoes, hoje, { pesoParado: pesoParado() });
   const evo = R.evolucaoDe(hist, hoje);
   const video = linkVideo(id, ex.nome);
-  const reps = ex.unidade === 's' ? `${series}x até ${ex.teto} s` : ex.unidade === 'reps' ? `${series}x 6 a 12` : `${series}x 10 a 12`;
+  const reps = ex.unidade === 's' ? `${SERIES}x até ${ex.teto} s` : ex.unidade === 'reps' ? `${SERIES}x 6 a 12` : `${SERIES}x 10 a 12`;
   const rotulo = { kg: 'Carga (kg)', 'kg cada': 'Carga por halter (kg)', s: 'Tempo (segundos)', reps: 'Repetições por lado' }[ex.unidade];
   const ultimos = hist.slice(-3).map((h) => R.fmt(h.valor)).join(' → ');
   const usar = R.fmt(dica.valor).replace('.', '');
@@ -179,7 +220,7 @@ export function telaForca(tipo) {
   const r = rascunhoDe(tipo);
   const vezes = R.vezesFeitas(estado.sessoes, tipo);
   return `${cabecalho(t.nome, t.foco, '#treinos')}
-  <p class="faixa">${vezes < 2 ? `Semana de adaptação ${vezes + 1} de 2: 2 séries, carga leve, foco na execução.` : '3 séries. Suba a carga só com boa técnica.'}</p>
+  <p class="faixa">${vezes < 2 ? `Semana de adaptação ${vezes + 1} de 2: 3 séries com carga leve, foco na execução.` : '3 séries. Suba a carga só com boa técnica.'}</p>
   <p class="contagem" aria-live="polite">${contagem(tipo)}</p>
   ${avisoRascunho(tipo, r)}
   <div id="exercicios">${t.exercicios.map((id, n) => cartaoExercicio(tipo, id, n + 1)).join('')}</div>
